@@ -1,11 +1,4 @@
 name: APK Derle
-
-# Ücretsiz online derleme (GitHub Actions).
-# Bu ZIP'in içindeki TÜM dosyaları (gizli .github klasörü dahil)
-# yeni bir GitHub repository'sine yükleyin.
-# Sonra Actions > "APK Derle" > "Run workflow" deyin.
-# APK, işin sonunda Artifacts bölümünden indirilir.
-
 on:
   workflow_dispatch:
 
@@ -13,8 +6,7 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Kaynak kodu al
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Sistem bağımlılıkları
         run: |
@@ -29,9 +21,10 @@ jobs:
           python3 -m pip install --user "cython==0.29.36" buildozer
 
       - name: APK'yi derle
-        env:
-          PATH: ${{ env.HOME }}/.local/bin:${{ env.PATH }}
         run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "buildozer yolu: $(which buildozer || echo BULUNAMADI)"
+          python3 -m pip show buildozer | head -5
           yes | buildozer -v android debug
 
       - name: APK'yi yükle
