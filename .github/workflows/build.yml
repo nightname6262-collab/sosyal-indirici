@@ -28,6 +28,30 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install --user "cython==0.29.36" buildozer
 
+      - name: RC build-tools hatasını gider
+        run: |
+          SITE=$(python3 -c "import site; print(site.getusersitepackages())")
+          FILE="$SITE/buildozer/targets/android.py"
+          python3 - "$FILE" <<'PY'
+          import sys
+          from pathlib import Path
+
+          p = Path(sys.argv[1])
+          s = p.read_text()
+          old = "            build_tools_versions.append(parse(version))"
+          new = (
+              "            v = parse(version)\n"
+              "            if v.is_prerelease:\n"
+              "                continue\n"
+              "            build_tools_versions.append(v)"
+          )
+          if old not in s:
+              print("UYARI: yama hedefi bulunamadi, devam ediliyor")
+          else:
+              p.write_text(s.replace(old, new))
+              print("Buildozer yamalandi: beta build-tools filtrelendi")
+          PY
+
       - name: APK'yi derle
         run: |
           export PATH="$HOME/.local/bin:$PATH"
